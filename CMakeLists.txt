@@ -49,8 +49,13 @@ if(USE_AX_ENGINE)
   find_library(AX_SYS_LIBRARY ax_sys HINTS ${AX_RUNTIME_ROOT}/lib /soc/lib)
   if(NOT AX_INCLUDE_DIR OR NOT AX_ENGINE_LIBRARY OR NOT AX_SYS_LIBRARY)
     message(FATAL_ERROR
-      "AX Engine not found. Set -DAX_RUNTIME_ROOT=/soc (expects include/ax_engine_api.h, "
-      "lib/libax_engine.so, lib/libax_sys.so).")
+      "AX Engine not found:\n"
+      "  AX_INCLUDE_DIR    = ${AX_INCLUDE_DIR}\n"
+      "  AX_ENGINE_LIBRARY = ${AX_ENGINE_LIBRARY}\n"
+      "  AX_SYS_LIBRARY    = ${AX_SYS_LIBRARY}\n"
+      "Set -DAX_RUNTIME_ROOT=/soc, or pass these three variables explicitly.\n"
+      "Headers:   /soc/include/ax_engine_api.h (run deploy/install_ax_headers.sh)\n"
+      "Libraries: /soc/lib/libax_engine.so, /soc/lib/libax_sys.so")
   endif()
   add_library(axengine INTERFACE)
   target_include_directories(axengine INTERFACE ${AX_INCLUDE_DIR})
