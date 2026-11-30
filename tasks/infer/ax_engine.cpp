@@ -7,6 +7,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace infer
@@ -97,16 +98,32 @@ void free_io(AX_ENGINE_IO_T & io)
   io.nOutputSize = 0;
 }
 
+// Different AX650 SDK versions declare AX_SYS_MemAllocCached with either
+// AX_U64* or AX_ADDR* as the physical-address parameter. Derive the type from
+// the header instead of hard-coding one of them.
+template <typename>
+struct FirstArgument;
+template <typename R, typename A, typename... Rest>
+struct FirstArgument<R (*)(A, Rest...)>
+{
+  using type = A;
+};
+using MemAllocPhyPtr = typename FirstArgument<decltype(&AX_SYS_MemAllocCached)>::type;
+using MemAllocPhy = std::remove_pointer_t<MemAllocPhyPtr>;
+
 void alloc_buffer(AX_ENGINE_IO_BUFFER_T & buffer, AX_U32 size, const char * what, int index)
 {
   buffer.nSize = size;
+  MemAllocPhy phy_addr = 0;
   auto ret = AX_SYS_MemAllocCached(
-    &buffer.phyAddr, &buffer.pVirAddr, size, kCmmAlignSize, reinterpret_cast<const AX_S8 *>(kCmmSessionName));
+    &phy_addr, &buffer.pVirAddr, size, kCmmAlignSize,
+    reinterpret_cast<const AX_S8 *>(kCmmSessionName));
   if (ret != 0) {
     throw std::runtime_error(
       std::string("AxEngine: allocate ") + what + "[" + std::to_string(index) +
       "] failed, ret=" + std::to_string(ret));
   }
+  buffer.phyAddr = static_cast<decltype(buffer.phyAddr)>(phy_addr);
 }
 
 }  // namespace
