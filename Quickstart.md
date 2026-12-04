@@ -166,6 +166,9 @@ IMU 姿态固定为单位四元数（等效云台水平静止），弹速从 yam
 ./build/auto_buff_test --config-path=configs/standard3.yaml --start-index=100 --end-index=1200 records/buff_demo
 ```
 
+> **AX650 构建注意**：当前 AX 版本的 `tasks/auto_buff/yolo11_buff_ax.cpp` 是空实现，`auto_buff_test` 不会检测到目标。
+> 新大符模型请用独立工程 `~/code/buff_video_test`（见 `AX650.md` 和 U 盘 `ax650_transfer/buff_video_test/`）。
+
 ## 开机自启 (Autostart)
 
 本项目使用 `watchdog.sh` 作为守护进程，由 systemd 服务在开机时拉起。当没有设备的时候不断轮询直到找到设备，然后进入主程序
