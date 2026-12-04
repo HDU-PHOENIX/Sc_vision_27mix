@@ -43,13 +43,15 @@ prepare_toolchain() {
   parent="$(dirname "$TOOLCHAIN_ROOT")"
   mkdir -p "$parent"
   local tarball="$parent/$TOOLCHAIN_NAME.tar.xz"
-  if [ ! -f "$tarball" ]; then
+  if [ ! -f "$tarball" ] || ! xz -t "$tarball" >/dev/null 2>&1; then
+    rm -f "$tarball"
     log "downloading toolchain: $TOOLCHAIN_URL"
     if command -v curl >/dev/null 2>&1; then
-      curl -L --max-time 1200 -o "$tarball" "$TOOLCHAIN_URL"
+      curl -L --retry 3 --max-time 1800 -o "$tarball" "$TOOLCHAIN_URL"
     else
       wget -O "$tarball" "$TOOLCHAIN_URL"
     fi
+    xz -t "$tarball" >/dev/null 2>&1 || die "toolchain tarball is corrupt: $tarball"
   fi
   log "extracting toolchain"
   tar -xf "$tarball" -C "$parent"
