@@ -44,6 +44,7 @@ int main(int argc, char * argv[])
 
   int total_frames = 0;
   int detect_frames = 0;
+  double total_detect_ms = 0.0;
 
   for (int frame_count = start_index; !exiter.exit(); frame_count++) {
     if (end_index > 0 && frame_count > end_index) break;
@@ -54,17 +55,22 @@ int main(int argc, char * argv[])
     if (img.empty()) break;
     // cv::GaussianBlur(img, img, cv::Size(5, 5), 0, 0, cv::BORDER_DEFAULT);
 
+    const auto detect_start = std::chrono::steady_clock::now();
     if (use_tradition)
       armors = detector.detect(img, frame_count);
     else
       armors = yolo.detect(img, frame_count);
+    const double detect_ms =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - detect_start)
+        .count();
+    total_detect_ms += detect_ms;
 
     total_frames++;
     if (!armors.empty()) detect_frames++;
 
     double detect_rate = total_frames > 0 ? 100.0 * detect_frames / total_frames : 0.0;
-    fmt::print("frame {:4d}  detect_rate={:.1f}%  ({}/{} frames)\n",
-      frame_count, detect_rate, detect_frames, total_frames);
+    fmt::print("frame {:4d}  detect_rate={:.1f}%  ({}/{} frames)  detect_ms={:.2f}\n",
+      frame_count, detect_rate, detect_frames, total_frames, detect_ms);
 
     if (!armors.empty()) {
       nlohmann::json data;
@@ -86,8 +92,9 @@ int main(int argc, char * argv[])
   }
 
   double final_rate = total_frames > 0 ? 100.0 * detect_frames / total_frames : 0.0;
-  fmt::print("=== 识别结束: 总识别率 {:.2f}%  ({}/{} 帧) ===\n",
-    final_rate, detect_frames, total_frames);
+  double avg_detect_ms = total_frames > 0 ? total_detect_ms / total_frames : 0.0;
+  fmt::print("=== 识别结束: 总识别率 {:.2f}%  ({}/{} 帧), 平均每帧 {:.2f} ms ===\n",
+    final_rate, detect_frames, total_frames, avg_detect_ms);
 
   return 0;
 }

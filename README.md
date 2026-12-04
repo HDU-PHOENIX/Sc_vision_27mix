@@ -2,6 +2,8 @@
 
 > **AX650 / M4N 移植版**：推理层已抽象为 OpenVINO / AX Engine 双后端，主程序已去掉 ROS
 > `serial_driver` 依赖。模型转换、板端编译和当前进度见 [AX650.md](AX650.md)。
+> **拿到板子后先看 [BOARD_QUICKSTART.md](BOARD_QUICKSTART.md)**：板端原生编译、
+> 正式自瞄和离线视频测试的命令都在里面。
 
 ## 0. 概述：
 
